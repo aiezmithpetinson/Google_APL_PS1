@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Schedule - NAVengentic Guide{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>📅 IPL Match Schedule</h1>
+    <p>Upcoming and live matches at GS Arena</p>
+</div>
+<div class="card">
+    {% for e in events %}
+    <div class="match-card" style="border-bottom:1px solid var(--border);">
+        <div class="match-teams">
+            <span class="team-name">{{ e.team1 }}</span>
+            <span class="vs">VS</span>
+            <span class="team-name">{{ e.team2 }}</span>
+        </div>
+        <div class="match-details">
+            <span class="badge badge-{{ e.status }}">{% if e.status == 'live' %}🔴 LIVE{% else %}{{ e.status }}{% endif %}</span>
+            <div class="match-date">{{ e.match_date }} · {{ e.match_time }}</div>
+            <div class="match-venue">{{ e.venue }}</div>
+        </div>
+    </div>
+    {% endfor %}
+    {% if not events %}
+    <p style="color:var(--text-muted);padding:1rem;">No matches scheduled yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

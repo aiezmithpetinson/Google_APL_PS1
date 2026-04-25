@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Queues - NAVengentic Guide{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>⏱️ Queue Management</h1>
+    <p>Join virtual queues and get notified when it's your turn</p>
+</div>
+
+<!-- My Active Queues -->
+<div class="card" style="margin-bottom:1.5rem;border-color:var(--gold);">
+    <div class="card-header">
+        <span class="card-title">🎫 My Virtual Queues</span>
+    </div>
+    <div id="myQueueStatus">
+        {% if my_entries %}
+            {% for e in my_entries %}
+            <div class="queue-item">
+                <div class="queue-info">
+                    <h4>{{ e.queue_name }}</h4>
+                    <p>Joined at {{ e.joined_at }}</p>
+                </div>
+                <button class="btn btn-sm btn-outline" onclick="leaveQueue({{ e.queue_id }})">Leave Queue</button>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p style="color:var(--text-muted);font-size:0.85rem;">You are not in any virtual queue.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- All Queues -->
+<div class="card">
+    <div class="card-header">
+        <span class="card-title">📋 All Queues</span>
+    </div>
+    {% for q in queues %}
+    <div class="queue-item">
+        <div class="queue-info">
+            <h4>{{ q.name }}</h4>
+            <p>{{ q.queue_type | capitalize }} · {{ q.zone_name or 'General' }} · {{ q.current_length }} in line</p>
+        </div>
+        <div class="queue-wait">
+            <div class="time">{{ q.current_wait_mins }}</div>
+            <div class="unit">min</div>
+        </div>
+        <span class="badge badge-{{ q.status }}">{{ q.status }}</span>
+        {% if q.status == 'open' %}
+        <button class="btn btn-sm btn-primary" onclick="joinQueue({{ q.id }})">Join Queue</button>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script>document.addEventListener('DOMContentLoaded', startQueuePolling);</script>
+{% endblock %}

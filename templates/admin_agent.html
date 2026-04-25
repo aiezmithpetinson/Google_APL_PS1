@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+{% block title %}AI Agent - NAVengentic Guide{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>🤖 NAVengentic AI Agent</h1>
+    <p>Autonomous venue monitoring with human-in-the-loop approval</p>
+</div>
+
+<!-- Agent Control -->
+<div class="card" style="margin-bottom:1.5rem;border-color:var(--gold);">
+    <div class="card-header">
+        <span class="card-title" style="color:var(--gold);">⚡ Agent Control Panel</span>
+        <div style="display:flex;gap:0.5rem;">
+            <button class="btn btn-primary" onclick="runAgent()" id="runAgentBtn">
+                🧠 Run Analysis Cycle
+            </button>
+            <button class="btn btn-outline" onclick="simulateAndAnalyze()" id="simAndRunBtn">
+                🔄 Simulate + Analyze
+            </button>
+        </div>
+    </div>
+    <div id="agentStatus" style="font-size:0.85rem;color:var(--text-secondary);margin-top:0.5rem;">
+        Click <strong>"Run Analysis Cycle"</strong> to let the agent scan venue state, detect issues, and propose mitigation actions. 
+        Use <strong>"Simulate + Analyze"</strong> to first randomize venue data, then run the agent.
+    </div>
+    <div id="agentResult" style="margin-top:0.75rem;display:none;">
+        <div class="grid grid-3" id="agentResultCards"></div>
+    </div>
+
+    <!-- Architecture Diagram -->
+    <div style="margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--border);">
+        <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:0.5rem;font-weight:600;">AGENT PIPELINE</div>
+        <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;font-size:0.8rem;">
+            <span class="badge badge-upcoming" style="font-size:0.75rem;">1. Perception</span>
+            <span style="color:var(--text-muted);">→</span>
+            <span class="badge badge-medium" style="font-size:0.75rem;">2. Reasoning (5 Rules)</span>
+            <span style="color:var(--text-muted);">→</span>
+            <span class="badge badge-pending" style="font-size:0.75rem;">3. Proposal</span>
+            <span style="color:var(--text-muted);">→</span>
+            <span class="badge badge-high" style="font-size:0.75rem;">4. Human Review ✋</span>
+            <span style="color:var(--text-muted);">→</span>
+            <span class="badge badge-open" style="font-size:0.75rem;">5. Execution</span>
+        </div>
+    </div>
+</div>
+
+<!-- Pending Actions (Human-in-the-Loop) -->
+<div class="card" style="margin-bottom:1.5rem;border-color:var(--red-accent);">
+    <div class="card-header">
+        <span class="card-title">✋ Pending Actions — Awaiting Your Approval</span>
+        <span class="badge badge-high" id="pendingCount">{{ pending | length }}</span>
+    </div>
+    <div id="pendingActions">
+    {% if pending %}
+        {% for a in pending %}
+        <div class="agent-action-card" id="action-{{ a.id }}" style="padding:1rem;border-bottom:1px solid var(--border);">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;">
+                <div style="flex:1;">
+                    <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.35rem;">
+                        <span class="badge badge-{% if a.priority == 'critical' %}high{% elif a.priority == 'high' %}high{% elif a.priority == 'medium' %}medium{% else %}low{% endif %}">
+                            {{ a.priority | upper }}
+                        </span>
+                        <span class="badge badge-upcoming">{{ a.trigger_type }}</span>
+                        <span class="badge" style="background:var(--bg-hover);color:var(--text-secondary);">{{ a.action_type }}</span>
+                    </div>
+                    <div style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:0.25rem;">
+                        <strong>Trigger:</strong> {{ a.trigger_detail }}
+                    </div>
+                    <div style="font-size:0.9rem;font-weight:600;">
+                        🎯 Proposed Action: {{ a.action_detail }}
+                    </div>
+                    <div style="font-size:0.7rem;color:var(--text-muted);margin-top:0.25rem;">
+                        Target: {{ a.target }} · {{ a.created_at }}
+                    </div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:0.5rem;min-width:100px;">
+                    <button class="btn btn-success btn-sm" onclick="approveAction({{ a.id }})">✓ Approve</button>
+                    <button class="btn btn-danger btn-sm" onclick="rejectAction({{ a.id }})">✕ Reject</button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p style="color:var(--text-muted);font-size:0.85rem;padding:0.75rem;">
+            No pending actions. Run the agent to scan for issues.
+        </p>
+    {% endif %}
+    </div>
+</div>
+
+<!-- Action History -->
+<div class="grid grid-2" style="margin-bottom:1.5rem;">
+    <div class="card">
+        <div class="card-header"><span class="card-title">📜 Action History</span></div>
+        <div style="max-height:350px;overflow-y:auto;">
+        {% for a in history %}
+        <div style="padding:0.6rem 0;border-bottom:1px solid var(--border);font-size:0.8rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span>
+                    <span class="badge badge-{% if a.status == 'executed' %}open{% elif a.status == 'rejected' %}high{% else %}upcoming{% endif %}" style="font-size:0.65rem;">{{ a.status | upper }}</span>
+                    {{ a.action_detail | truncate(60) }}
+                </span>
+                <span style="color:var(--text-muted);font-size:0.7rem;">{{ a.reviewed_by }}</span>
+            </div>
+        </div>
+        {% else %}
+        <p style="color:var(--text-muted);font-size:0.85rem;">No history yet.</p>
+        {% endfor %}
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><span class="card-title">📊 Agent Run Log</span></div>
+        <div style="max-height:350px;overflow-y:auto;">
+        {% for log in logs %}
+        <div style="padding:0.6rem 0;border-bottom:1px solid var(--border);font-size:0.8rem;">
+            <div><strong>{{ log.created_at }}</strong></div>
+            <div style="color:var(--text-secondary);">
+                Triggers: {{ log.triggers_fired }} · Proposals: {{ log.proposals_count }} · New: {{ log.new_actions }}
+            </div>
+        </div>
+        {% else %}
+        <p style="color:var(--text-muted);font-size:0.85rem;">No runs yet. Click "Run Analysis Cycle" above.</p>
+        {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Detection Rules Info -->
+<div class="card">
+    <div class="card-header"><span class="card-title">🧠 Active Detection Rules</span></div>
+    <table class="data-table">
+        <thead><tr><th>Rule</th><th>Trigger Condition</th><th>Action Type</th><th>Priority</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Overcrowding Detector</strong></td><td>Zone density ≥ 80%</td><td>Broadcast + Staff Deploy</td><td><span class="badge badge-high">HIGH</span></td></tr>
+            <tr><td><strong>Long Queue Detector</strong></td><td>Queue wait ≥ 12 min</td><td>Broadcast (suggest alternatives)</td><td><span class="badge badge-medium">MEDIUM</span></td></tr>
+            <tr><td><strong>Unresolved SOS Detector</strong></td><td>Pending SOS requests</td><td>Emergency Dispatch + Alert</td><td><span class="badge badge-high">CRITICAL</span></td></tr>
+            <tr><td><strong>Gate Imbalance Detector</strong></td><td>Gate > 75% while another < 40%</td><td>Broadcast (redirect)</td><td><span class="badge badge-medium">MEDIUM</span></td></tr>
+            <tr><td><strong>Staff Gap Detector</strong></td><td>High-density zone with no staff</td><td>Staff Deployment</td><td><span class="badge badge-medium">MEDIUM</span></td></tr>
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function runAgent() {
+    const btn = document.getElementById('runAgentBtn');
+    btn.disabled = true;
+    btn.textContent = '🔄 Analyzing...';
+    document.getElementById('agentStatus').textContent = 'Agent is scanning venue state...';
+    
+    const data = await apiPost('/api/agent/analyze');
+    
+    btn.disabled = false;
+    btn.textContent = '🧠 Run Analysis Cycle';
+    
+    const resultEl = document.getElementById('agentResult');
+    const cardsEl = document.getElementById('agentResultCards');
+    resultEl.style.display = 'block';
+    cardsEl.innerHTML = `
+        <div class="card stat-card" style="border-color:var(--gold);">
+            <div class="stat-value">${data.triggers_fired ? data.triggers_fired.length : 0}</div>
+            <div class="stat-label">Rules Triggered</div>
+        </div>
+        <div class="card stat-card" style="border-color:var(--gold);">
+            <div class="stat-value">${data.total_proposals || 0}</div>
+            <div class="stat-label">Issues Found</div>
+        </div>
+        <div class="card stat-card" style="border-color:var(--gold);">
+            <div class="stat-value">${data.new_actions_created || 0}</div>
+            <div class="stat-label">New Actions Proposed</div>
+        </div>
+    `;
+    
+    const triggers = data.triggers_fired || [];
+    document.getElementById('agentStatus').innerHTML = triggers.length > 0
+        ? `<span style="color:var(--gold);">✓ Analysis complete.</span> Rules fired: <strong>${triggers.join(', ')}</strong>. Refresh to see pending actions.`
+        : '<span style="color:var(--green);">✓ Analysis complete. No issues detected — venue is operating normally.</span>';
+    
+    if (data.new_actions_created > 0) {
+        showToast(`Agent proposed ${data.new_actions_created} new action(s). Review below!`);
+        setTimeout(() => location.reload(), 1500);
+    }
+}
+
+async function simulateAndAnalyze() {
+    const btn = document.getElementById('simAndRunBtn');
+    btn.disabled = true;
+    btn.textContent = '🔄 Simulating...';
+    
+    await apiPost('/api/simulate');
+    showToast('Venue data simulated');
+    
+    btn.textContent = '🧠 Analyzing...';
+    await runAgent();
+    
+    btn.disabled = false;
+    btn.textContent = '🔄 Simulate + Analyze';
+}
+
+async function approveAction(actionId) {
+    const data = await apiPost(`/api/agent/actions/${actionId}/approve`);
+    if (data.status === 'ok') {
+        showToast(`✓ Approved & Executed: ${data.message}`);
+        const el = document.getElementById(`action-${actionId}`);
+        if (el) el.style.opacity = '0.3';
+        setTimeout(() => location.reload(), 1200);
+    } else {
+        showToast(data.message || 'Error', 'error');
+    }
+}
+
+async function rejectAction(actionId) {
+    const data = await apiPost(`/api/agent/actions/${actionId}/reject`);
+    if (data.status === 'ok') {
+        showToast('Action rejected');
+        const el = document.getElementById(`action-${actionId}`);
+        if (el) el.style.opacity = '0.3';
+        setTimeout(() => location.reload(), 1200);
+    }
+}
+</script>
+{% endblock %}

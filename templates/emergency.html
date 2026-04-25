@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Emergency - NAVengentic Guide{% endblock %}
+{% block content %}
+<div class="page-header" style="text-align:center;">
+    <h1>🆘 Emergency Services</h1>
+    <p>One-touch SOS with your real-time location</p>
+</div>
+
+<div style="text-align:center;">
+    <button class="sos-btn" onclick="sendSOS()" id="sosButton">
+        <span>🆘</span>
+        SOS
+    </button>
+    <p style="color:var(--text-secondary);font-size:0.85rem;margin-bottom:2rem;">Press the button to alert venue security. Help will be dispatched to your location.</p>
+</div>
+
+<div class="grid grid-2">
+    <div class="card">
+        <div class="card-title">📍 Your Location</div>
+        <div class="form-group" style="margin-top:0.75rem;">
+            <label for="sosZone">Current Zone</label>
+            <select id="sosZone" class="form-input form-select">
+                <option value="North Stand">North Stand</option>
+                <option value="South Stand">South Stand</option>
+                <option value="East Pavilion">East Pavilion</option>
+                <option value="West Pavilion">West Pavilion</option>
+                <option value="Food Court A">Food Court A</option>
+                <option value="Food Court B">Food Court B</option>
+                <option value="Gate 1">Gate 1</option>
+                <option value="Gate 2">Gate 2</option>
+                <option value="Gate 3">Gate 3</option>
+                <option value="Gate 4">Gate 4</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="sosMessage">Details (optional)</label>
+            <textarea id="sosMessage" class="form-input" placeholder="Describe your emergency..."></textarea>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-title">🚪 Nearest Exit Routes</div>
+        <div class="exit-routes">
+            <div class="queue-item"><div class="queue-info"><h4>Gate 3 (West)</h4><p>Lowest crowd density</p></div><div class="queue-wait"><div class="time" style="color:var(--green);">2</div><div class="unit">min walk</div></div></div>
+            <div class="queue-item"><div class="queue-info"><h4>Gate 1 (North)</h4><p>Moderate traffic</p></div><div class="queue-wait"><div class="time" style="color:var(--yellow);">5</div><div class="unit">min walk</div></div></div>
+            <div class="queue-item"><div class="queue-info"><h4>Gate 4 (East)</h4><p>Moderate traffic</p></div><div class="queue-wait"><div class="time" style="color:var(--yellow);">6</div><div class="unit">min walk</div></div></div>
+            <div class="queue-item"><div class="queue-info"><h4>Gate 2 (South)</h4><p>High crowd density</p></div><div class="queue-wait"><div class="time" style="color:var(--red-accent);">12</div><div class="unit">min walk</div></div></div>
+        </div>
+    </div>
+</div>
+
+<div class="card" style="margin-top:1rem;">
+    <div class="card-title">📞 Emergency Contacts</div>
+    <div style="margin-top:0.75rem;font-size:0.85rem;color:var(--text-secondary);line-height:2;">
+        <div>🏥 First Aid Center — Near West Pavilion — Ext. 111</div>
+        <div>👮 Venue Security — All Gates — Ext. 100</div>
+        <div>🚑 Ambulance — Emergency — 108</div>
+        <div>🔥 Fire Emergency — 101</div>
+    </div>
+</div>
+{% endblock %}

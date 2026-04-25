@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Venue Map - NAVengentic Guide{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>🗺️ Live Venue Map</h1>
+    <p>Real-time crowd density heatmap — hover over zones for details</p>
+</div>
+
+<div class="map-container">
+    <div class="zone-tooltip" id="mapTooltip"></div>
+    <svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
+        <!-- Stadium Outline -->
+        <ellipse cx="400" cy="300" rx="380" ry="280" fill="none" stroke="#333" stroke-width="2"/>
+        <!-- Playing Field -->
+        <ellipse cx="400" cy="300" rx="160" ry="120" fill="#1a472a" stroke="#2ecc71" stroke-width="1.5"/>
+        <!-- Pitch -->
+        <rect x="385" y="260" width="30" height="80" fill="#c8a45c" rx="3"/>
+
+        <!-- North Stand (zone 1) -->
+        <path id="zone-1" class="zone-shape" d="M200,60 Q400,10 600,60 L560,130 Q400,90 240,130 Z" fill="#666"/>
+        <text x="400" y="85" class="zone-label">North Stand</text>
+
+        <!-- South Stand (zone 2) -->
+        <path id="zone-2" class="zone-shape" d="M200,540 Q400,590 600,540 L560,470 Q400,510 240,470 Z" fill="#666"/>
+        <text x="400" y="520" class="zone-label">South Stand</text>
+
+        <!-- East Pavilion (zone 3) -->
+        <path id="zone-3" class="zone-shape" d="M680,120 Q750,300 680,480 L610,440 Q660,300 610,160 Z" fill="#666"/>
+        <text x="660" y="305" class="zone-label" style="font-size:9px;">East Pavilion</text>
+
+        <!-- West Pavilion (zone 4) -->
+        <path id="zone-4" class="zone-shape" d="M120,120 Q50,300 120,480 L190,440 Q140,300 190,160 Z" fill="#666"/>
+        <text x="140" y="305" class="zone-label" style="font-size:9px;">West Pavilion</text>
+
+        <!-- VIP North (zone 5) -->
+        <rect id="zone-5" class="zone-shape" x="320" y="130" width="160" height="35" rx="6" fill="#666"/>
+        <text x="400" y="152" class="zone-label" style="font-size:8px;">VIP Lounge N</text>
+
+        <!-- VIP South (zone 6) -->
+        <rect id="zone-6" class="zone-shape" x="320" y="435" width="160" height="35" rx="6" fill="#666"/>
+        <text x="400" y="457" class="zone-label" style="font-size:8px;">VIP Lounge S</text>
+
+        <!-- Food Court A (zone 7) -->
+        <rect id="zone-7" class="zone-shape" x="40" y="245" width="70" height="50" rx="6" fill="#666"/>
+        <text x="75" y="275" class="zone-label" style="font-size:8px;">Food A</text>
+
+        <!-- Food Court B (zone 8) -->
+        <rect id="zone-8" class="zone-shape" x="690" y="245" width="70" height="50" rx="6" fill="#666"/>
+        <text x="725" y="275" class="zone-label" style="font-size:8px;">Food B</text>
+
+        <!-- Gate 1 (zone 9) -->
+        <rect id="zone-9" class="zone-shape" x="370" y="5" width="60" height="25" rx="4" fill="#555"/>
+        <text x="400" y="22" class="zone-label" style="font-size:7px;">Gate 1</text>
+
+        <!-- Gate 2 (zone 10) -->
+        <rect id="zone-10" class="zone-shape" x="370" y="570" width="60" height="25" rx="4" fill="#555"/>
+        <text x="400" y="587" class="zone-label" style="font-size:7px;">Gate 2</text>
+
+        <!-- Gate 3 (zone 11) -->
+        <rect id="zone-11" class="zone-shape" x="5" y="285" width="25" height="30" rx="4" fill="#555"/>
+        <text x="17" y="304" class="zone-label" style="font-size:6px;">G3</text>
+
+        <!-- Gate 4 (zone 12) -->
+        <rect id="zone-12" class="zone-shape" x="770" y="285" width="25" height="30" rx="4" fill="#555"/>
+        <text x="782" y="304" class="zone-label" style="font-size:6px;">G4</text>
+
+        <!-- Restroom A (zone 13) -->
+        <rect id="zone-13" class="zone-shape" x="180" y="130" width="40" height="30" rx="4" fill="#666"/>
+        <text x="200" y="149" class="zone-label" style="font-size:7px;">🚻A</text>
+
+        <!-- Restroom B (zone 14) -->
+        <rect id="zone-14" class="zone-shape" x="580" y="440" width="40" height="30" rx="4" fill="#666"/>
+        <text x="600" y="459" class="zone-label" style="font-size:7px;">🚻B</text>
+
+        <!-- Merchandise (zone 15) -->
+        <rect id="zone-15" class="zone-shape" x="580" y="130" width="50" height="30" rx="4" fill="#666"/>
+        <text x="605" y="149" class="zone-label" style="font-size:7px;">Merch</text>
+
+        <!-- First Aid (zone 16) -->
+        <rect id="zone-16" class="zone-shape" x="180" y="440" width="50" height="30" rx="4" fill="#666"/>
+        <text x="205" y="459" class="zone-label" style="font-size:7px;">🏥 Aid</text>
+    </svg>
+</div>
+
+<div class="density-legend">
+    <span>Low</span>
+    <div class="density-bar"></div>
+    <span>High</span>
+</div>
+
+<div class="grid grid-2" style="margin-top:1.5rem;">
+    <div class="card">
+        <div class="card-title">📍 Wayfinding Tips</div>
+        <ul style="margin-top:0.75rem;padding-left:1.25rem;font-size:0.85rem;color:var(--text-secondary);line-height:2;">
+            <li>Green zones have plenty of room — head there for comfort</li>
+            <li>Avoid red zones — they are near or at capacity</li>
+            <li>Use Gate 3 for fastest exit (currently lowest traffic)</li>
+            <li>Accessible routes available via West Pavilion elevators</li>
+        </ul>
+    </div>
+    <div class="card">
+        <div class="card-title">🔄 Auto-Refresh</div>
+        <p style="font-size:0.85rem;color:var(--text-secondary);margin-top:0.5rem;">
+            Map density data refreshes every 10 seconds using live sensor feeds.
+        </p>
+        <button class="btn btn-outline btn-sm" style="margin-top:0.75rem;" onclick="loadMapData()">Refresh Now</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        loadMapData();
+        initMapTooltip();
+        setInterval(loadMapData, 10000);
+    });
+</script>
+{% endblock %}

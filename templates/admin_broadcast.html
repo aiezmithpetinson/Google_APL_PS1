@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Broadcast - NAVengentic Guide{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>📢 Targeted Broadcast</h1>
+    <p>Send geo-fenced push notifications to specific attendee segments</p>
+</div>
+<div class="grid grid-2">
+    <div class="card">
+        <div class="card-title">New Broadcast</div>
+        <div class="form-group" style="margin-top:1rem;">
+            <label for="broadcastTarget">Target Audience</label>
+            <select id="broadcastTarget" class="form-input form-select">
+                <option value="all">All Attendees</option>
+                <option value="zone">Specific Zone</option>
+                <option value="queue">Anyone in a queue &gt; 10 min</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="broadcastZone">Target Zone (if applicable)</label>
+            <select id="broadcastZone" class="form-input form-select">
+                <option value="">All Zones</option>
+                {% for z in zones %}
+                <option value="{{ z.name }}">{{ z.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="broadcastMsg">Message</label>
+            <textarea id="broadcastMsg" class="form-input" placeholder="e.g., Short queue at Drinks Bar North — only 5 min wait!"></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="sendBroadcast()">📢 Send Broadcast</button>
+    </div>
+    <div class="card">
+        <div class="card-title">Recent Broadcasts</div>
+        {% for b in broadcasts %}
+        <div class="broadcast-item">
+            <div class="broadcast-msg">{{ b.message }}</div>
+            <div class="broadcast-meta">Target: {{ b.target_type }}{% if b.target_value %} → {{ b.target_value }}{% endif %} · {{ b.created_at }}</div>
+        </div>
+        {% else %}
+        <p style="color:var(--text-muted);font-size:0.85rem;">No broadcasts sent yet.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

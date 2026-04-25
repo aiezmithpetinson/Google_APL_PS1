@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}NAVengentic Guide{% endblock %}
+{% block content %}
+<div class="landing">
+    <div class="landing-logo">🏏</div>
+    <h1>NAVengentic Guide</h1>
+    <p style="font-size:0.95rem;color:var(--gold);margin-bottom:0.25rem;font-weight:500;">An Agentic AI based Event Manager</p>
+    <p>Your intelligent companion for a seamless IPL match experience. Navigate the venue, skip queues, and stay safe.</p>
+    <div class="landing-actions">
+        <a href="{{ url_for('login') }}" class="btn btn-primary" id="landingLogin">Login</a>
+        <a href="{{ url_for('register') }}" class="btn btn-outline" id="landingRegister">Create Account</a>
+    </div>
+    <div style="margin-top:3rem;" class="grid grid-3">
+        <div class="card stat-card">
+            <div style="font-size:2rem;margin-bottom:0.5rem;">🗺️</div>
+            <div class="card-title">Live Venue Map</div>
+            <p class="card-subtitle">Real-time crowd density heatmap</p>
+        </div>
+        <div class="card stat-card">
+            <div style="font-size:2rem;margin-bottom:0.5rem;">⏱️</div>
+            <div class="card-title">Virtual Queuing</div>
+            <p class="card-subtitle">Skip the line, get notified</p>
+        </div>
+        <div class="card stat-card">
+            <div style="font-size:2rem;margin-bottom:0.5rem;">🆘</div>
+            <div class="card-title">Emergency SOS</div>
+            <p class="card-subtitle">One-touch help with location</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

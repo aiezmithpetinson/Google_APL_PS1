@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Profile - NAVengentic Guide{% endblock %}
+{% block content %}
+<div class="page-header"><h1>👤 My Profile</h1></div>
+<div class="card" style="max-width:600px;">
+    <div class="profile-header">
+        <div class="profile-avatar">{{ user.username[0] | upper }}</div>
+        <div>
+            <h2>{{ user.username }}</h2>
+            <p style="color:var(--text-secondary);font-size:0.85rem;">{{ user.email }}</p>
+            <span class="badge badge-upcoming">{{ user.role }}</span>
+        </div>
+    </div>
+    <div style="border-top:1px solid var(--border);padding-top:1rem;">
+        <div class="card-subtitle" style="margin-bottom:0.25rem;">Wallet Balance</div>
+        <div class="wallet-balance">₹{{ "%.2f" | format(user.wallet_balance) }}</div>
+    </div>
+    <div style="border-top:1px solid var(--border);padding-top:1rem;margin-top:1rem;font-size:0.85rem;color:var(--text-secondary);">
+        <p><strong>Food Preference:</strong> {{ user.food_pref or 'Not set' }}</p>
+        <p><strong>Mobility Assistance:</strong> {{ 'Yes' if user.mobility_needs else 'No' }}</p>
+        <p><strong>Member Since:</strong> {{ user.created_at }}</p>
+    </div>
+</div>
+{% endblock %}

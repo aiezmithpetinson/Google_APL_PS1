@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Home - NAVengentic Guide{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Welcome, {{ session.get('username') }}! 🏏</h1>
+    <p>Your IPL match companion — navigate, queue, and enjoy</p>
+</div>
+
+<!-- Active Alerts -->
+{% if alerts %}
+<div class="card" style="margin-bottom:1rem;border-color:var(--gold);">
+    <div class="card-header"><span class="card-title">📢 Live Alerts</span></div>
+    {% for a in alerts %}
+    <div style="padding:0.5rem 0;border-bottom:1px solid var(--border);font-size:0.85rem;">
+        <span class="badge badge-{{ a.severity }}">{{ a.alert_type }}</span>
+        {{ a.message }}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Quick Actions -->
+<div class="grid grid-4" style="margin-bottom:1.5rem;">
+    <a href="{{ url_for('attendee_map') }}" class="card stat-card" style="text-decoration:none;color:inherit;">
+        <div style="font-size:2rem;">🗺️</div>
+        <div class="card-title">Venue Map</div>
+        <div class="card-subtitle">Live crowd heatmap</div>
+    </a>
+    <a href="{{ url_for('attendee_queues') }}" class="card stat-card" style="text-decoration:none;color:inherit;">
+        <div style="font-size:2rem;">⏱️</div>
+        <div class="card-title">Queues</div>
+        <div class="card-subtitle">Virtual queuing</div>
+    </a>
+    <a href="{{ url_for('attendee_schedule') }}" class="card stat-card" style="text-decoration:none;color:inherit;">
+        <div style="font-size:2rem;">📅</div>
+        <div class="card-title">Schedule</div>
+        <div class="card-subtitle">Match timings</div>
+    </a>
+    <a href="{{ url_for('attendee_emergency') }}" class="card stat-card" style="text-decoration:none;color:inherit;">
+        <div style="font-size:2rem;">🆘</div>
+        <div class="card-title">Emergency</div>
+        <div class="card-subtitle">SOS & Exits</div>
+    </a>
+</div>
+
+<!-- Shortest Queues -->
+{% if queues %}
+<div class="card" style="margin-bottom:1rem;">
+    <div class="card-header">
+        <span class="card-title">⚡ Shortest Queues Right Now</span>
+        <a href="{{ url_for('attendee_queues') }}" class="btn btn-sm btn-outline">View All</a>
+    </div>
+    {% for q in queues %}
+    <div class="queue-item">
+        <div class="queue-info">
+            <h4>{{ q.name }}</h4>
+            <p>{{ q.current_length }} people in line</p>
+        </div>
+        <div class="queue-wait">
+            <div class="time">{{ q.current_wait_mins }}</div>
+            <div class="unit">min wait</div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Upcoming Matches -->
+{% if events %}
+<div class="card">
+    <div class="card-header">
+        <span class="card-title">🏏 Upcoming Matches</span>
+        <a href="{{ url_for('attendee_schedule') }}" class="btn btn-sm btn-outline">Full Schedule</a>
+    </div>
+    {% for e in events %}
+    <div class="match-card" style="border-bottom:1px solid var(--border);">
+        <div class="match-teams">
+            <span class="team-name">{{ e.team1 }}</span>
+            <span class="vs">VS</span>
+            <span class="team-name">{{ e.team2 }}</span>
+        </div>
+        <div class="match-details">
+            <span class="badge badge-{{ e.status }}">{{ e.status }}</span>
+            <div class="match-date">{{ e.match_date }} · {{ e.match_time }}</div>
+            <div class="match-venue">{{ e.venue }}</div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

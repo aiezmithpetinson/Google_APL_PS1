@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Analytics - NAVengentic Guide{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>📈 Analytics &amp; Reporting</h1>
+    <p>Post-event review, heatmap history, and queue performance metrics</p>
+</div>
+<div class="grid grid-2">
+    <div class="card">
+        <div class="card-title">Zone Occupancy vs Capacity</div>
+        <div class="chart-wrap"><canvas id="zoneChart"></canvas></div>
+    </div>
+    <div class="card">
+        <div class="card-title">Queue Wait Time Distribution</div>
+        <div class="chart-wrap"><canvas id="queueChart"></canvas></div>
+    </div>
+</div>
+<div class="card" style="margin-top:1rem;">
+    <div class="card-title">📋 Summary Report</div>
+    <div id="summaryReport" style="margin-top:1rem;font-size:0.85rem;color:var(--text-secondary);">Loading analytics...</div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    initAnalyticsCharts();
+    apiGet('/api/analytics').then(data => {
+        const el = document.getElementById('summaryReport');
+        if (!el) return;
+        el.innerHTML = `
+            <div class="grid grid-4" style="margin-bottom:1rem;">
+                <div class="card stat-card"><div class="stat-value">${data.total_attendees}</div><div class="stat-label">Registered Attendees</div></div>
+                <div class="card stat-card"><div class="stat-value">${data.zones.length}</div><div class="stat-label">Monitored Zones</div></div>
+                <div class="card stat-card"><div class="stat-value">${data.queues.length}</div><div class="stat-label">Active Queues</div></div>
+                <div class="card stat-card"><div class="stat-value">${data.total_sos}</div><div class="stat-label">Total SOS Requests</div></div>
+            </div>
+            <p>Avg queue wait: <strong>${(data.queues.reduce((a,q)=>a+q.wait,0)/data.queues.length).toFixed(1)} min</strong></p>
+            <p>Highest density zone: <strong>${data.zones.sort((a,b)=>(b.occupancy/b.capacity)-(a.occupancy/a.capacity))[0]?.name || 'N/A'}</strong></p>
+        `;
+    });
+});
+</script>
+{% endblock %}

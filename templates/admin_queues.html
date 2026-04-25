@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Queue Monitoring - NAVengentic Guide{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>⏱️ Queue Monitoring</h1>
+    <p>Detailed queue analytics and virtual queue management</p>
+</div>
+<div class="card">
+    <table class="data-table">
+        <thead><tr><th>Queue</th><th>Zone</th><th>Type</th><th>Wait Time</th><th>In Line</th><th>Virtual Queue</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for q in queues %}
+        <tr>
+            <td><strong>{{ q.name }}</strong></td>
+            <td>{{ q.zone_name or 'N/A' }}</td>
+            <td>{{ q.queue_type }}</td>
+            <td>
+                <span class="badge {% if q.current_wait_mins < 5 %}badge-low{% elif q.current_wait_mins < 10 %}badge-medium{% else %}badge-high{% endif %}">
+                    {{ q.current_wait_mins }} min
+                </span>
+            </td>
+            <td>{{ q.current_length }}</td>
+            <td>{{ q.virtual_count }} waiting</td>
+            <td><span class="badge badge-{{ q.status }}">{{ q.status }}</span></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

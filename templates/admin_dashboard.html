@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard - NAVengentic Guide{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>📊 Operations Dashboard</h1>
+    <p>Real-time venue monitoring &amp; control</p>
+</div>
+
+<!-- Stats Row -->
+<div class="grid grid-4" style="margin-bottom:1.5rem;">
+    <div class="card stat-card">
+        <div class="stat-value">{{ zones | length }}</div>
+        <div class="stat-label">Active Zones</div>
+    </div>
+    <div class="card stat-card">
+        <div class="stat-value">{{ queues | length }}</div>
+        <div class="stat-label">Open Queues</div>
+    </div>
+    <div class="card stat-card">
+        <div class="stat-value">{{ staff | length }}</div>
+        <div class="stat-label">Staff on Duty</div>
+    </div>
+    <div class="card stat-card">
+        <div class="stat-value" style="-webkit-text-fill-color:var(--red-accent);">{{ sos_requests | length }}</div>
+        <div class="stat-label">Pending SOS</div>
+    </div>
+</div>
+
+<div class="admin-grid">
+    <!-- Left: Map + Zones -->
+    <div>
+        <div class="card" style="margin-bottom:1rem;">
+            <div class="card-header">
+                <span class="card-title">🗺️ Crowd Density Overview</span>
+                <button class="btn btn-sm btn-primary" onclick="simulateData()">⟳ Simulate Tick</button>
+            </div>
+            <table class="data-table">
+                <thead><tr><th>Zone</th><th>Type</th><th>Occupancy</th><th>Density</th></tr></thead>
+                <tbody>
+                {% for z in zones %}
+                {% set density = (z.current_occupancy / z.capacity * 100) if z.capacity > 0 else 0 %}
+                <tr>
+                    <td>{{ z.name }}</td>
+                    <td><span class="badge badge-upcoming">{{ z.zone_type }}</span></td>
+                    <td>{{ z.current_occupancy }} / {{ z.capacity }}</td>
+                    <td>
+                        <span class="badge {% if density < 40 %}badge-low{% elif density < 70 %}badge-medium{% else %}badge-high{% endif %}">
+                            {{ "%.0f" | format(density) }}%
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><span class="card-title">⏱️ Queue Status</span></div>
+            <table class="data-table">
+                <thead><tr><th>Queue</th><th>Type</th><th>Wait</th><th>Length</th><th>Status</th></tr></thead>
+                <tbody>
+                {% for q in queues %}
+                <tr>
+                    <td>{{ q.name }}</td>
+                    <td>{{ q.queue_type }}</td>
+                    <td><strong>{{ q.current_wait_mins }} min</strong></td>
+                    <td>{{ q.current_length }}</td>
+                    <td><span class="badge badge-{{ q.status }}">{{ q.status }}</span></td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Right: SOS + Staff -->
+    <div>
+        <div class="card" style="margin-bottom:1rem;border-color:var(--red-accent);">
+            <div class="card-header">
+                <span class="card-title" style="color:var(--red-accent);">🆘 Pending SOS Alerts</span>
+            </div>
+            {% if sos_requests %}
+                {% for s in sos_requests %}
+                <div class="sos-alert-item">
+                    <div>
+                        <div style="font-size:0.85rem;font-weight:600;">{{ s.location_zone }}</div>
+                        <div style="font-size:0.75rem;color:var(--text-secondary);">{{ s.message }} · {{ s.created_at }}</div>
+                    </div>
+                    <button class="btn btn-sm btn-success" onclick="resolveSOS({{ s.id }})">✓ Resolve</button>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p style="color:var(--green);font-size:0.85rem;padding:0.5rem;">✓ No pending SOS alerts</p>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <div class="card-header"><span class="card-title">👥 Staff Overview</span></div>
+            {% for s in staff %}
+            <div class="staff-row">
+                <div>
+                    <div class="staff-name">{{ s.name }}</div>
+                    <div class="staff-role">{{ s.role }} · {{ s.zone_name or 'Unassigned' }}</div>
+                </div>
+                <span class="badge badge-{% if s.status == 'active' %}open{% else %}pending{% endif %}">{{ s.status }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Staff Management - NAVengentic Guide{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>👥 Staff Deployment</h1>
+    <p>Manage staff assignments and monitor positions</p>
+</div>
+<div class="card">
+    <table class="data-table">
+        <thead><tr><th>Name</th><th>Role</th><th>Current Zone</th><th>Status</th><th>Contact</th><th>Reassign</th></tr></thead>
+        <tbody>
+        {% for s in staff %}
+        <tr>
+            <td><strong>{{ s.name }}</strong></td>
+            <td><span class="badge badge-upcoming">{{ s.role }}</span></td>
+            <td>{{ s.zone_name or 'Unassigned' }}</td>
+            <td><span class="badge badge-{% if s.status == 'active' %}open{% else %}pending{% endif %}">{{ s.status }}</span></td>
+            <td style="font-size:0.8rem;color:var(--text-secondary);">{{ s.contact }}</td>
+            <td>
+                <div style="display:flex;gap:0.5rem;align-items:center;">
+                    <select id="staffZone_{{ s.id }}" class="form-input form-select" style="padding:0.35rem 0.6rem;font-size:0.75rem;width:140px;">
+                        {% for z in zones %}
+                        <option value="{{ z.id }}" {% if z.id == s.assigned_zone_id %}selected{% endif %}>{{ z.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <button class="btn btn-sm btn-primary" onclick="assignStaff({{ s.id }})">Assign</button>
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
